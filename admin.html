@@ -5,113 +5,300 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PS Hub — Admin</title>
 <meta name="robots" content="noindex,nofollow">
-<link rel="stylesheet" href="style.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%236c3df4'/><text x='50' y='66' font-size='44' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'>PS</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --white:#FFFFFF; --text:#272727; --muted:#848484;
+    --navy:#002482; --navy-soft:#444E66; --green:#0A8200;
+    --red:#A8112E; --footer:#00071B; --beige:#EFE6D8;
+    --grey-card:#F0F0F0; --line:#E7E7E7;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:'Libre Baskerville',Georgia,serif;color:var(--text);background:var(--white);font-size:15px;line-height:1.6}
+  a{color:inherit;text-decoration:none}
+  img,svg{display:block}
+  .container{max-width:1280px;margin:0 auto;padding:0 32px}
+  section{padding:84px 0 20px}
+  h2.sec-title{text-align:center;font-size:36px;font-weight:700;color:#000;margin-bottom:14px}
+  .sec-sub{text-align:center;color:var(--muted);font-size:14px;margin-bottom:44px}
+
+  /* ---------- NAV ---------- */
+  header.nav{position:sticky;top:0;z-index:50;background:var(--white);border-bottom:1px solid var(--line)}
+  .nav-inner{height:90px;display:flex;align-items:center;gap:32px;max-width:1360px;margin:0 auto;padding:0 32px}
+  .logo{display:flex;align-items:center;gap:12px;flex-shrink:0}
+  .logo-mark{width:40px;height:40px}
+  .logo-name{font-size:22px;font-weight:700;letter-spacing:4px;color:#000}
+  nav.menu{display:flex;gap:38px;margin:0 auto}
+  nav.menu a{font-size:15px;color:var(--text);padding:6px 2px;border-bottom:2px solid transparent;transition:.2s}
+  nav.menu a:hover,nav.menu a.active{color:var(--navy);border-bottom-color:var(--navy)}
+  .nav-right{display:flex;align-items:center;gap:18px;flex-shrink:0}
+  .search{display:flex;align-items:center;gap:8px;background:#F2F2F2;border-radius:999px;padding:10px 18px;width:210px}
+  .search svg{flex-shrink:0}
+  .search input{border:none;background:transparent;outline:none;font-family:inherit;font-size:13px;width:100%;color:var(--text)}
+  .search input::placeholder{color:var(--muted)}
+  .icon-btn{position:relative;background:none;border:none;cursor:pointer;padding:4px;color:var(--text)}
+  .icon-btn:hover{color:var(--navy)}
+  .bag-count{position:absolute;top:-4px;right:-6px;background:var(--red);color:#fff;font-size:10px;width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:inherit}
+  .burger{display:none;background:none;border:none;cursor:pointer}
+
+  /* ---------- PROMO STRIP ---------- */
+  .promo{position:relative;background:var(--white);border-bottom:1px solid var(--line);text-align:center;padding:12px 48px;font-size:13px;color:var(--text)}
+  .promo a{color:var(--navy);font-weight:700;margin-left:10px;border-bottom:1px solid var(--navy)}
+  .promo .close{position:absolute;right:22px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:18px;cursor:pointer;color:var(--muted);line-height:1}
+
+  /* ---------- HERO ---------- */
+  .hero{display:grid;grid-template-columns:1.15fr 1fr;min-height:560px}
+  .hero-visual{position:relative;overflow:hidden;background:linear-gradient(140deg,#0B1E4B 0%,#002482 38%,#3B5BB5 72%,#8FA8DE 100%)}
+  .hero-visual::before{content:"";position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28),transparent 65%);top:-140px;right:-120px}
+  .hero-visual::after{content:"";position:absolute;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(168,17,46,.45),transparent 65%);bottom:-150px;left:-90px}
+  .hero-art{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:2}
+  .hero-cards{position:relative;width:340px;height:400px}
+  .hcard{position:absolute;width:210px;height:290px;border-radius:16px;padding:22px;color:#fff;box-shadow:0 30px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;justify-content:space-between}
+  .hcard .big{font-size:64px;font-weight:700;line-height:1}
+  .hcard .lbl{font-size:13px;letter-spacing:2px;text-transform:uppercase;opacity:.9}
+  .hcard .sub{font-size:12px;opacity:.75}
+  .hcard.c1{left:0;top:40px;transform:rotate(-9deg);background:linear-gradient(160deg,#229ED9,#0B5E8A)}
+  .hcard.c2{right:0;top:0;transform:rotate(7deg);background:linear-gradient(160deg,#A8112E,#5E0A1B)}
+  .hcard.c3{left:70px;bottom:0;transform:rotate(-2deg);background:linear-gradient(160deg,#1DB954,#0A5C2A);height:250px;width:190px}
+  .hero-panel{background:var(--beige);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:70px 48px}
+  .hero-panel h1{font-size:76px;font-weight:700;letter-spacing:14px;color:#000;line-height:1.05;margin-left:14px}
+  .hero-panel .tag{font-size:24px;margin-top:26px;color:var(--text)}
+  .hero-panel .sub{font-size:15px;color:var(--navy-soft);margin-top:12px;letter-spacing:1px}
+  .btn-outline{margin-top:38px;display:inline-block;border:1.5px solid #000;color:#000;background:transparent;padding:14px 52px;font-size:15px;letter-spacing:2px;cursor:pointer;transition:.25s;font-family:inherit}
+  .btn-outline:hover{background:#000;color:#fff}
+  .dots{display:flex;gap:10px;justify-content:center;padding:26px 0 6px;background:var(--white)}
+  .dots span{width:9px;height:9px;border-radius:50%;background:#D5D5D5;cursor:pointer}
+  .dots span.on{background:var(--navy);width:26px;border-radius:99px}
+
+  /* ---------- PRODUCT CARDS ---------- */
+  .cards{display:grid;grid-template-columns:repeat(5,1fr);gap:26px}
+  .card{background:#fff}
+  .card .tile{position:relative;height:300px;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;transition:transform .3s}
+  .card:hover .tile{transform:translateY(-5px)}
+  .tile .glyph{font-size:92px;font-weight:700;color:rgba(255,255,255,.94);text-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .tile .tile-lbl{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:rgba(255,255,255,.9);font-size:11px;letter-spacing:3px;text-transform:uppercase}
+  .tile::after{content:"";position:absolute;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),transparent 65%);top:-90px;right:-70px}
+  .t-telegram{background:linear-gradient(160deg,#37AEE2,#1E7FB8 60%,#0B5E8A)}
+  .t-stars{background:linear-gradient(160deg,#F6C453,#E08A00 60%,#9A5B00)}
+  .t-chatgpt{background:linear-gradient(160deg,#10A37F,#0B6B54 60%,#063F31)}
+  .t-netflix{background:linear-gradient(160deg,#E50914,#8F060D 60%,#4A0307)}
+  .t-spotify{background:linear-gradient(160deg,#1ED760,#128A3E 60%,#075C27)}
+  .card .meta{padding:16px 4px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .card .name{font-size:16px;font-weight:700;color:#000;line-height:1.35}
+  .card .cat{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .card .price{margin-top:9px;font-size:14.5px;display:flex;flex-wrap:wrap;gap:7px;align-items:baseline}
+  .card .price b{color:#000}
+  .card .price s{color:var(--muted);font-size:13px}
+  .card .price .off{color:var(--green);font-size:13px;font-weight:700}
+  .heart{background:none;border:none;cursor:pointer;color:#B9B9B9;padding:2px;flex-shrink:0;transition:.2s}
+  .heart:hover{color:var(--red)}
+  .heart.liked{color:var(--red)}
+  .heart.liked svg path{fill:var(--red)}
+  .sample-note{text-align:center;color:var(--muted);font-size:13px;font-style:italic;margin-top:34px}
+  .no-results{display:none;text-align:center;color:var(--muted);padding:30px 0;font-style:italic}
+
+  /* ---------- DEALS OF THE DAY ---------- */
+  .deals{display:grid;grid-template-columns:repeat(5,1fr);gap:22px}
+  .deal{position:relative;height:380px;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .deal .glyph{font-size:76px;font-weight:700;color:rgba(255,255,255,.9);margin-bottom:70px}
+  .deal .overlay{position:absolute;left:0;right:0;bottom:0;padding:70px 14px 24px;text-align:center;color:#fff;background:linear-gradient(to top,rgba(0,0,0,.78),transparent)}
+  .deal .overlay .d-name{font-size:19px;font-weight:700}
+  .deal .overlay .d-line{font-size:12.5px;letter-spacing:2px;text-transform:uppercase;opacity:.85;margin-top:5px}
+  .d-ai{background:linear-gradient(165deg,#10A37F,#063F31)}
+  .d-stream{background:linear-gradient(165deg,#7B2FF7,#2B0A5E)}
+  .d-vpn{background:linear-gradient(165deg,#002482,#00071B)}
+  .d-games{background:linear-gradient(165deg,#E08A00,#7A2E00)}
+  .d-gift{background:linear-gradient(165deg,#A8112E,#4A0307)}
+
+  /* ---------- TRENDING OFFERS ---------- */
+  .offers{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+  .offer{display:flex;background:#F6F6F6;border-radius:14px;overflow:hidden;min-height:170px;transition:.25s}
+  .offer:hover{box-shadow:0 14px 34px rgba(0,0,0,.09)}
+  .offer .o-art{width:45%;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.95);font-size:52px;font-weight:700}
+  .offer .o-body{padding:24px 20px;display:flex;flex-direction:column;justify-content:center;gap:7px}
+  .offer .o-cat{font-size:13px;color:var(--muted)}
+  .offer .o-off{font-size:21px;font-weight:700;color:#000}
+  .offer .o-link{font-size:13.5px;color:var(--navy);font-weight:700}
+  .o1{background:linear-gradient(160deg,#37AEE2,#0B5E8A)} .o2{background:linear-gradient(160deg,#E50914,#4A0307)}
+  .o3{background:linear-gradient(160deg,#F6C453,#9A5B00)} .o4{background:linear-gradient(160deg,#444E66,#00071B)}
+
+  /* ---------- FESTIVAL BANNER ---------- */
+  .festival{margin-top:96px;background:radial-gradient(900px 420px at 50% -10%,#3A3A3A,#161616 70%);color:#fff;text-align:center;padding:96px 24px}
+  .festival .f-brand{font-size:15px;letter-spacing:8px;text-transform:uppercase;color:#CFCFCF}
+  .festival h2{font-size:56px;font-weight:700;margin-top:18px}
+  .festival h2 .accent{color:var(--red);filter:brightness(1.7)}
+  .festival .f-sub{font-size:20px;color:#D8D8D8;margin-top:14px}
+  .btn-red-outline{margin-top:38px;display:inline-block;border:1.5px solid var(--red);color:#fff;background:transparent;padding:14px 52px;font-size:15px;letter-spacing:2px;cursor:pointer;transition:.25s;font-family:inherit}
+  .btn-red-outline:hover{background:var(--red)}
+
+  /* ---------- CATEGORIES MOSAIC ---------- */
+  .mosaic{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:190px;gap:20px}
+  .mosaic .m{position:relative;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .mosaic .m .glyph{font-size:64px;font-weight:700;color:rgba(255,255,255,.88)}
+  .mosaic .m .m-lbl{position:absolute;left:20px;bottom:16px;color:#fff;font-size:17px;font-weight:700;text-shadow:0 2px 12px rgba(0,0,0,.45)}
+  .m.wide{grid-column:span 2} .m.tall{grid-row:span 2}
+  .m-ai{background:linear-gradient(150deg,#10A37F,#063F31)}
+  .m-stream{background:linear-gradient(150deg,#7B2FF7,#2B0A5E)}
+  .m-vpn{background:linear-gradient(150deg,#002482,#00071B)}
+  .m-game{background:linear-gradient(150deg,#E08A00,#7A2E00)}
+  .m-gift{background:linear-gradient(150deg,#A8112E,#4A0307)}
+  .m-social{background:linear-gradient(150deg,#37AEE2,#0B5E8A)}
+
+  /* ---------- TRUST ROW ---------- */
+  .trust{display:grid;grid-template-columns:repeat(5,1fr);gap:22px}
+  .trust .t{background:var(--grey-card);border-radius:14px;padding:34px 20px;text-align:center}
+  .trust .t svg{margin:0 auto 16px;color:var(--navy)}
+  .trust .t h3{font-size:15.5px;font-weight:700;color:#000}
+  .trust .t p{font-size:12.5px;color:var(--muted);margin-top:7px;line-height:1.55}
+
+  /* ---------- ABOUT ---------- */
+  .about{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;padding-bottom:96px}
+  .about .eyebrow{font-size:13px;letter-spacing:4px;text-transform:uppercase;color:var(--navy);font-weight:700}
+  .about h2{font-size:52px;font-weight:700;color:#000;margin:14px 0 22px}
+  .about p{color:#4A4A4A;font-size:15.5px;margin-bottom:16px}
+  .about .a-stats{display:flex;gap:44px;margin-top:30px}
+  .about .a-stats b{display:block;font-size:28px;color:var(--navy)}
+  .about .a-stats span{font-size:12.5px;color:var(--muted)}
+  .about-art{height:460px;border-radius:16px;background:linear-gradient(150deg,#EFE6D8,#D9C6A5 55%,#B89B6E);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .about-art::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55),transparent 65%);top:-130px;right:-110px}
+  .about-art .glyph{font-size:170px;font-weight:700;color:rgba(0,7,27,.85);letter-spacing:6px}
+
+  /* ---------- FOOTER ---------- */
+  footer{background:var(--footer);color:#C9CEDC;margin-top:0}
+  .foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr 1.5fr;gap:44px;padding:76px 0 54px}
+  .foot-brand .logo-name{color:#fff}
+  .foot-brand p{font-size:13.5px;line-height:1.75;margin-top:18px;color:#9AA3BC;max-width:300px}
+  footer h4{color:#fff;font-size:16px;font-weight:700;margin-bottom:20px}
+  footer ul{list-style:none}
+  footer ul li{margin-bottom:12px}
+  footer ul a{font-size:13.5px;color:#9AA3BC;transition:.2s}
+  footer ul a:hover{color:#fff}
+  .stay p{font-size:13.5px;color:#9AA3BC;margin-bottom:18px;line-height:1.7}
+  .stay .mail{display:flex;border:1px solid #2A3350;border-radius:999px;overflow:hidden}
+  .stay input{flex:1;background:transparent;border:none;outline:none;color:#fff;padding:13px 20px;font-family:inherit;font-size:13px;min-width:0}
+  .stay input::placeholder{color:#6E7794}
+  .stay button{background:var(--navy);color:#fff;border:none;padding:0 26px;font-family:inherit;font-size:13px;cursor:pointer;letter-spacing:1px}
+  .stay button:hover{background:#0033B8}
+  .foot-bottom{border-top:1px solid #1B2340;padding:24px 0;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+  .foot-bottom .links{display:flex;gap:30px;font-size:13px;color:#9AA3BC}
+  .foot-bottom .copy{font-size:13px;color:#6E7794}
+  .socials{display:flex;gap:12px}
+  .socials a{width:38px;height:38px;border:1px solid #2A3350;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#C9CEDC;transition:.2s}
+  .socials a:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+
+  /* ---------- ADMIN / BOOMPAY ---------- */
+  .admin-sec{background:#FAFAF7;border-top:1px solid var(--line);padding-bottom:84px}
+  .admin-box{max-width:760px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:36px}
+  .admin-box p{font-size:13.5px;color:#4A4A4A;margin-bottom:16px}
+  .admin-box label{display:block;font-size:13px;font-weight:700;color:#000;margin:16px 0 7px}
+  .admin-box input{width:100%;border:1px solid #D8D8D8;border-radius:8px;padding:12px 14px;font-family:inherit;font-size:14px;outline:none}
+  .admin-box input:focus{border-color:var(--navy)}
+  .admin-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+  .btn-navy{background:var(--navy);color:#fff;border:1.5px solid var(--navy);padding:12px 30px;font-size:14px;letter-spacing:1px;cursor:pointer;font-family:inherit;border-radius:6px}
+  .btn-navy:hover{background:#0033B8}
+  .btn-navy:disabled{opacity:.5;cursor:not-allowed}
+  .btn-line{background:transparent;color:#000;border:1.5px solid #000;padding:12px 30px;font-size:14px;letter-spacing:1px;cursor:pointer;font-family:inherit;border-radius:6px}
+  .admin-status{margin-top:20px;font-size:13.5px;padding:14px 16px;border-radius:8px;display:none;white-space:pre-line}
+  .admin-status.ok{display:block;background:#EDF7ED;color:#14532D;border:1px solid #BFE3BF}
+  .admin-status.err{display:block;background:#FDECEC;color:#7A0C22;border:1px solid #F3C2CC}
+  .admin-status.info{display:block;background:#EEF2FB;color:var(--navy);border:1px solid #C9D6F2}
+  .key-saved{font-size:13px;color:var(--muted);margin-top:8px}
+  .card .stock{font-size:12.5px;color:var(--navy-soft);margin-top:5px}
+
+  /* ---------- RESPONSIVE ---------- */
+  @media(max-width:1100px){
+    .cards{grid-template-columns:repeat(3,1fr)}
+    .deals{grid-template-columns:repeat(3,1fr)}
+    .offers{grid-template-columns:repeat(2,1fr)}
+    .trust{grid-template-columns:repeat(3,1fr)}
+    .foot-grid{grid-template-columns:1fr 1fr 1fr}
+    .search{width:150px}
+  }
+  @media(max-width:820px){
+    nav.menu{display:none;position:absolute;top:90px;left:0;right:0;background:#fff;flex-direction:column;gap:0;padding:10px 32px 20px;border-bottom:1px solid var(--line)}
+    nav.menu.open{display:flex}
+    nav.menu a{padding:13px 0;border-bottom:1px solid var(--line)}
+    .burger{display:block}
+    .search{display:none}
+    .hero{grid-template-columns:1fr}
+    .hero-visual{min-height:420px}
+    .hero-panel h1{font-size:52px;letter-spacing:9px}
+    .cards{grid-template-columns:repeat(2,1fr)}
+    .deals{grid-template-columns:repeat(2,1fr)}
+    .mosaic{grid-template-columns:repeat(2,1fr)}
+    .about{grid-template-columns:1fr;gap:40px}
+    .festival h2{font-size:38px}
+    h2.sec-title{font-size:29px}
+    section{padding:60px 0 10px}
+  }
+  @media(max-width:520px){
+    .cards,.deals,.offers,.trust{grid-template-columns:1fr}
+    .card .tile{height:260px}
+    .foot-grid{grid-template-columns:1fr}
+    .container{padding:0 20px}
+    .nav-inner{padding:0 20px;gap:16px}
+    .hero-panel{padding:52px 24px}
+    .hero-panel h1{font-size:42px;letter-spacing:7px}
+    .hero-panel .tag{font-size:19px}
+  }
+
+  body{background:#FAFAF7}
+  .admin-top{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+  .back-link{color:var(--navy);text-decoration:none;font-size:14px}
+</style>
 </head>
 <body>
-<header class="topbar">
-  <a class="brand" href="index.html">
-    <span class="logo">PS</span>
-    <span class="brand-text">PS Hub<small>Admin Panel</small></span>
-  </a>
-  <nav class="mainnav"><a class="nav-btn" href="index.html" style="text-decoration:none">← ဆိုင်သို့</a></nav>
-</header>
-<main>
-  <!-- ADMIN -->
-  <section id="view-admin" class="view active">
-    <h2 class="page-title">Admin Panel</h2>
-    <div class="notice warn">⚠️ Static site ဖြစ်လို့ Admin က ဒီ browser ထဲမှာပဲ အလုပ်လုပ်ပါတယ် (localStorage)။ Token များကို ဒီ browser ထဲမှာသာ သိမ်းပြီး ဘယ်သူ့ကိုမှ မပို့ပါ။ ဒီစာမျက်နှာကို ဆိုင်စာမျက်နှာကနေ link မချိတ်ထားပါ။</div>
+<div class="container">
+  <div class="admin-top"><a class="logo" href="preview.html"><span class="logo-name">PS HUB</span></a><a class="back-link" href="preview.html">← Storefront</a></div>
+</div>
 
-    <div class="admin-tabs">
-      <button class="atab active" data-atab="products">ပစ္စည်းများ</button>
-      <button class="atab" data-atab="sources">Bot API Sources</button>
-      <button class="atab" data-atab="import">Import JSON</button>
-      <button class="atab" data-atab="settings">စျေးနှုန်း / ငွေချေ</button>
-      <button class="atab" data-atab="adminorders">အော်ဒါများ</button>
-    </div>
-
-    <div id="atab-products" class="atab-pane active">
-      <form id="productForm" class="card form">
-        <h3 id="productFormTitle">ပစ္စည်းအသစ် ထည့်ရန်</h3>
-        <input type="hidden" id="pId">
-        <label>အမည် *<input id="pName" required placeholder="e.g. Premium Licence 1 Month"></label>
-        <label>Category<input id="pCategory" placeholder="e.g. Licences" list="catList"><datalist id="catList"></datalist></label>
-        <label>Supplier စျေး (USD) *<input id="pPrice" type="number" step="0.01" min="0" required placeholder="10.00"></label>
-        <label>ပုံ URL (optional)<input id="pImage" type="url" placeholder="https://…"></label>
-        <label class="full">ဖော်ပြချက်<textarea id="pDesc" rows="3"></textarea></label>
-        <div class="form-actions full">
-          <button type="submit" class="btn primary">သိမ်းရန်</button>
-          <button type="button" id="pCancel" class="btn ghost hidden">Cancel</button>
-        </div>
-        <p class="muted full" id="pricePreview"></p>
-      </form>
-      <div id="adminProductList"></div>
-    </div>
-
-    <div id="atab-sources" class="atab-pane">
-      
-      <div class="card form" id="boompayCard">
-        <h3>💥 BoomPay Supplier API</h3>
-        <p class="muted full">BoomPay Telegram bot ရဲ့ API panel က <b>key အပြည့်အစုံ</b> paste လုပ်ပါ (masked •••• key သုံးလို့မရ)။ Key က ဒီ browser localStorage ထဲမှာပဲ သိမ်းပြီး code/git ထဲ မဝင်ပါ။ Docs: api.boompay.shop/docs</p>
-        <label class="full">BoomPay API Key<input id="bpKey" type="password" autocomplete="off" placeholder="bp_… full key"></label>
-        <div class="muted full" id="bpKeySaved"></div>
-        <div class="form-actions full">
-          <button type="button" id="bpSave" class="btn primary">Save Key</button>
-          <button type="button" id="bpTest" class="btn">Test Connection</button>
-          <button type="button" id="bpSync" class="btn primary">Sync Products</button>
-          <button type="button" id="bpClear" class="btn ghost">Clear Key</button>
-        </div>
-        <div class="notice full hidden" id="bpStatus"></div>
-        <p class="muted full">API balance က Telegram balance နဲ့ သီးခြား — bot ရဲ့ API panel ကနေ ငွေလွှဲထည့်ပါ။ စျေး: USD×1.20 · AED=USD×3.67×1.20 · MMK=USD×rate×1.20 (rate ကို Settings မှာထည့်)။</p>
+<!-- ================= ADMIN / BOOMPAY ================= -->
+<section id="admin" class="admin-sec">
+  <div class="container">
+    <h2 class="sec-title">Admin</h2>
+    <p class="sec-sub">BoomPay supplier API — ပစ္စည်းစာရင်း sync လုပ်ရန်</p>
+    <div class="admin-box">
+      <p>BoomPay Telegram bot ရဲ့ API panel ကနေ ရတဲ့ <b>API key အပြည့်အစုံ</b> ကို ဒီမှာ paste လုပ်ပါ။ Key က ဒီ browser ရဲ့ localStorage ထဲမှာပဲ သိမ်းပြီး code/git ထဲ မဝင်ပါ။ Masked key (•••• ပါတဲ့ဟာ) သုံးလို့မရပါ။</p>
+      <label for="bpKey">BoomPay API Key</label>
+      <input type="password" id="bpKey" autocomplete="off" placeholder="bp_… (full key paste လုပ်ပါ)">
+      <div class="key-saved" id="bpKeySaved"></div>
+      <label for="bpMmkRate">MMK rate (USD ၁ ဒေါ်လာနှုန်း — Binance P2P)</label>
+      <input type="number" id="bpMmkRate" min="0" step="1" placeholder="Binance P2P ကနေ အလိုအလျောက် ယူမယ် — manual လည်း ထည့်လို့ရတယ်">
+      <div class="key-saved" id="bpRateInfo"></div>
+      <div class="admin-actions">
+        <button class="btn-navy" id="bpSave">Save Key</button>
+        <button class="btn-line" id="bpTest">Test Connection</button>
+        <button class="btn-navy" id="bpSync">Sync Products</button>
+        <button class="btn-line" id="bpClear">Clear Key</button>
+        <button class="btn-line" id="bpRateRefresh">Refresh P2P Rate</button>
       </div>
-      <form id="sourceForm" class="card form">
-        <h3>Telegram Bot API Source ထည့်ရန်</h3>
-        <label>အမည် *<input id="sName" required placeholder="e.g. Supplier Bot 1"></label>
-        <label>Base URL *<input id="sBase" type="url" required placeholder="https://api.example.com"></label>
-        <label>Products path<input id="sPath" placeholder="/products"></label>
-        <label>Token / API key<input id="sToken" type="password" autocomplete="off" placeholder="ဒီ browser ထဲမှာပဲ သိမ်းမယ်"></label>
-        <div class="form-actions full"><button type="submit" class="btn primary">Source ထည့်ရန်</button></div>
-        <p class="muted full">Sync လုပ်ရင် <code>Base URL + Products path</code> ကို <code>Authorization: Bearer &lt;token&gt;</code> နဲ့ fetch လုပ်ပါတယ်။ Response က array သို့မဟုတ် <code>{products:[…]}</code> ဖြစ်ရပါမယ်။ Item တစ်ခုချင်းမှာ <code>name/title</code>, <code>price/price_usd/usd</code> (USD), <code>category</code>, <code>description</code> ပါရပါမယ်။<br>
-        ⚠️ <b>CORS:</b> Supplier API က browser ကနေ တိုက်ရိုက်ခေါ်ခွင့် (Access-Control-Allow-Origin) မပေးရင် sync fail ဖြစ်ပါမယ်။ အဲဒါဆိုရင် JSON import သုံးပါ သို့မဟုတ် ကိုယ်ပိုင် proxy/server လိုပါမယ်။</p>
-      </form>
-      <div id="sourceList"></div>
+      <div class="admin-status" id="bpStatus"></div>
+      <p style="margin-top:18px">စျေးနှုန်း: supplier USD × 1.20 (အမြတ် 20%) · AED = USD × 3.67 × 1.20 · MMK = USD × rate × 1.20။ API balance က Telegram အကောင့် balance နဲ့ သီးခြားဖြစ်ပြီး bot ရဲ့ API panel ကနေ ငွေလွှဲထည့်ရပါတယ်။</p>
     </div>
+  </div>
+</section>
 
-    <div id="atab-import" class="atab-pane">
-      <div class="card form">
-        <h3>Products JSON Import</h3>
-        <label class="full">JSON paste လုပ်ရန်<textarea id="importText" rows="8" placeholder='[{"name":"Example","category":"Licences","price_usd":10,"description":"…"}]'></textarea></label>
-        <label class="full">သို့မဟုတ် .json file ရွေးရန်<input id="importFile" type="file" accept=".json,application/json"></label>
-        <div class="form-actions full">
-          <button id="importBtn" class="btn primary">Import လုပ်ရန်</button>
-          <button id="exportBtn" class="btn ghost">Products Export (JSON)</button>
-        </div>
-        <p class="muted full">တူညီတဲ့ အမည်ရှိရင် update လုပ်ပါတယ်။ စျေးက supplier USD စျေး ဖြစ်ရပါမယ်။</p>
-      </div>
-    </div>
+<script>
+  var BP_BASE='https://api.boompay.shop';
+  var bpEls={key:document.getElementById('bpKey'),rate:document.getElementById('bpMmkRate'),status:document.getElementById('bpStatus'),saved:document.getElementById('bpKeySaved'),test:document.getElementById('bpTest'),sync:document.getElementById('bpSync')};
+  function bpStatus(msg,kind){bpEls.status.textContent=msg;bpEls.status.className='admin-status '+kind;}
+  function bpMasked(k){return /[•·*]/.test(k);}
+  function bpGetKey(){return (localStorage.getItem('pshub_boompay_key')||'').trim();}
+  function bpShowSaved(){var k=bpGetKey();bpEls.saved.textContent=k?('Saved key: ••••'+k.slice(-4)+' (ဒီ browser ထဲမှာပဲ သိမ်းထားတယ်)'):'Key မသိမ်းရသေးပါ။';var r=localStorage.getItem('pshub_mmk_rate');if(r)bpEls.rate.value=r;}
+  function bpValidate(k){if(!k)return 'API key အရင် paste လုပ်ပြီး Save လုပ်ပါ။';if(bpMasked(k))return 'ဒါက masked key (•••• ပါတယ်) — သုံးလို့မရပါ။ BoomPay bot ရဲ့ API panel က key အပြည့်အစုံ paste လုပ်ပါ။';return null;}
+  async function bpFetch(path){var k=bpGetKey();var err=bpValidate(k);if(err)throw new Error(err);var res;try{res=await fetch(BP_BASE+path,{headers:{'Authorization':'Bearer '+k}});}catch(e){throw new Error('Network/CORS error — api.boompay.shop ကို browser ကနေ တိုက်ရိုက်ခေါ်လို့မရပါ။');}var data={};try{data=await res.json();}catch(e){}if(res.status===401)throw new Error('401 Unauthorized — API key မှားနေတယ် သို့မဟုတ် masked key ဖြစ်နေတယ်။');if(res.status===402)throw new Error('402 Insufficient balance — API balance မလုံလောက်ပါ။');if(!res.ok)throw new Error('HTTP '+res.status+(data.error?' '+data.error:''));return data;}
+  document.getElementById('bpSave').addEventListener('click',function(){var k=bpEls.key.value.trim();var err=bpValidate(k);if(err){bpStatus(err,'err');return;}localStorage.setItem('pshub_boompay_key',k);if(bpEls.rate.value){localStorage.setItem('pshub_mmk_rate',bpEls.rate.value);localStorage.setItem('pshub_mmk_rate_source','Manual');localStorage.setItem('pshub_mmk_rate_time',new Date().toISOString());}bpEls.key.value='';bpShowSaved();bpStatus('Key သိမ်းပြီးပါပြီ (••••'+k.slice(-4)+')။ Test Connection နှိပ်ပါ။','ok');});
+  document.getElementById('bpClear').addEventListener('click',function(){localStorage.removeItem('pshub_boompay_key');bpShowSaved();bpStatus('Key ဖျက်ပြီးပါပြီ။','info');});
+  bpEls.test.addEventListener('click',async function(){bpEls.test.disabled=true;bpStatus('BoomPay ကို ဆက်သွယ်နေတယ်…','info');try{var d=await bpFetch('/v1/balance');bpStatus('✅ Connection OK — API balance: $'+d.balance+' '+(d.currency||'USD'),'ok');}catch(e){bpStatus('❌ '+e.message,'err');}bpEls.test.disabled=false;});
+  bpEls.sync.addEventListener('click',async function(){await bpRefreshRate(false);bpEls.sync.disabled=true;bpStatus('ပစ္စည်းစာရင်း ဆွဲနေတယ်…','info');try{var d=await bpFetch('/v1/products');var list=d.products||[];if(!list.length)bpStatus('ပစ္စည်း မတွေ့ပါ။','err');else{localStorage.setItem('pshub_boompay_products',JSON.stringify(list));bpStatus('✅ Sync ပြီးပါပြီ — ပစ္စည်း '+list.length+' ခု။ Storefront မှာ ကြည့်ပါ။','ok');}}catch(e){bpStatus('❌ '+e.message,'err');}bpEls.sync.disabled=false;});
 
-    <div id="atab-settings" class="atab-pane">
-      <form id="settingsForm" class="card form">
-        <h3>စျေးနှုန်း သတ်မှတ်ချက်</h3>
-        <label>အမြတ် %<input id="setProfit" type="number" step="0.1" min="0"></label>
-        <label>AED rate (USD×)<input id="setAed" type="number" step="0.01" min="0"></label>
-        <label>MMK rate (USD×) — Binance P2P<input id="setMmk" type="number" step="1" min="0" placeholder="မထည့်ရသေးပါ"></label>
-        <p class="muted full">MMK rate မထည့်မချင်း MMK စျေး မပြပါ (rate ကို မခန့်မှန်းပါ)။ ဥပမာ supplier $10, အမြတ် 20% → $12 / AED 44.04 / MMK = 10 × rate × 1.20။</p>
-        <h3 class="full">ငွေချေရန် အချက်အလက် (ဝယ်သူကို ပြမယ်)</h3>
-        <label>KBZPay<input id="payKbz" placeholder="အမည် / ဖုန်းနံပါတ်"></label>
-        <label>Wave Money<input id="payWave" placeholder="အမည် / ဖုန်းနံပါတ်"></label>
-        <label>ဘဏ်လွှဲ<input id="payBank" placeholder="ဘဏ်အမည် / အကောင့် / အမည်"></label>
-        <label>Binance (USDT)<input id="payBinance" placeholder="Binance ID / wallet address"></label>
-        <div class="form-actions full"><button type="submit" class="btn primary">Settings သိမ်းရန်</button></div>
-      </form>
-    </div>
-
-    <div id="atab-adminorders" class="atab-pane">
-      <div id="adminOrderList"></div>
-    </div>
-  </section>
-</main>
-<div id="toast" class="toast hidden"></div>
-<script src="script.js"></script>
+  function bpRateInfo(){var r=localStorage.getItem('pshub_mmk_rate');var src=localStorage.getItem('pshub_mmk_rate_source')||'';var t=localStorage.getItem('pshub_mmk_rate_time')||'';var el=document.getElementById('bpRateInfo');if(el)el.textContent=r?('Rate: 1 USD ≈ '+Number(r).toLocaleString('en-US')+' MMK · Source: '+src+(t?' · '+new Date(t).toLocaleString():'')+' · စျေး = USD × rate × 1.20 (အမြတ် 20%)'):'Rate မရှိသေးပါ — Refresh P2P Rate နှိပ်ပါ သို့မဟုတ် manual ထည့်ပါ။';}
+  async function bpRefreshRate(show){try{var res=await fetch('https://www.binance.com/bapi/c2c/v1/public/c2c/agent/quote-price?fiat=MMK&asset=USDT&tradeType=BUY');var d=await res.json();var price=d&&d.data&&Number(d.data.price);if(!res.ok||!price||price<=0)throw new Error('Binance P2P က rate မပေးပါ။');localStorage.setItem('pshub_mmk_rate',String(price));localStorage.setItem('pshub_mmk_rate_source','Binance P2P USDT/MMK');localStorage.setItem('pshub_mmk_rate_time',new Date().toISOString());bpEls.rate.value=price;bpRateInfo();if(show)bpStatus('✅ Binance P2P rate: '+price.toLocaleString('en-US')+' MMK/USD — စျေးမှာ ×1.20 အမြတ် ထည့်ပြီးသား။','ok');return price;}catch(e){bpRateInfo();if(show)bpStatus('❌ P2P rate ယူမရပါ ('+e.message+') — manual rate ထည့်ထားရင် အဲဒါပဲ သုံးမယ်၊ rate အတု မဖန်တီးပါ။','err');return null;}}
+  document.getElementById('bpRateRefresh').addEventListener('click',function(){bpRefreshRate(true);});
+  bpShowSaved();bpRateInfo();bpRefreshRate(false);
+</script>
 </body>
 </html>
