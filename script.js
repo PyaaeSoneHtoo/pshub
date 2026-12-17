@@ -42,18 +42,18 @@ function priceHTML(p){
   const pr = prices(p), cur = settings.currency;
   const main = fmt(pr[cur], cur);
   if(main) return `<div class="price">${esc(main)}<small>${esc(fmt(pr.USD,"USD"))} · ${esc(fmt(pr.AED,"AED"))}${pr.MMK? " · "+esc(fmt(pr.MMK,"MMK")):""}</small></div>`;
-  return `<div class="price">${esc(fmt(pr.USD,"USD"))}<small>MMK rate မသတ်မှတ်ရသေးပါ — Admin မှာ rate ထည့်ပါ</small></div>`;
+  return `<div class="price">${esc(fmt(pr.USD,"USD"))}<small>MMK rate မသတ်မှတ်ရသေးပါ</small></div>`;
 }
 
 /* ---------- toast / modal ---------- */
 let toastTimer;
 function toast(msg, err){
-  const t = $("#toast"); t.textContent = msg; t.className = "toast" + (err ? " err" : "");
+  const t = $("#toast"); if(!t) return; t.textContent = msg; t.className = "toast" + (err ? " err" : "");
   clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.add("hidden"), 3200);
 }
 function showModal(html){ $("#modalContent").innerHTML = html; $("#modal").classList.remove("hidden"); }
-$("#modalClose").onclick = () => $("#modal").classList.add("hidden");
-$("#modal").addEventListener("click", e => { if(e.target.id === "modal") $("#modal").classList.add("hidden"); });
+if($("#modalClose")) $("#modalClose").onclick = () => $("#modal").classList.add("hidden");
+$("#modal")?.addEventListener("click", e => { if(e.target.id === "modal") $("#modal").classList.add("hidden"); });
 
 /* ---------- navigation ---------- */
 function nav(view){
@@ -61,7 +61,6 @@ function nav(view){
   $$(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === view));
   window.scrollTo({top:0, behavior:"smooth"});
   if(view === "orders") renderOrders();
-  if(view === "admin") renderAdmin();
 }
 document.addEventListener("click", e => {
   const n = e.target.closest("[data-nav]");
@@ -71,9 +70,10 @@ document.addEventListener("click", e => {
 /* ---------- shop ---------- */
 function categories(){ return ["All", ...new Set(products.map(p => p.category || "General"))]; }
 function renderShop(){
+  if(!$("#productGrid")) return;
   $("#categoryBar").innerHTML = categories().map(c =>
     `<button class="chip ${c===activeCategory?"active":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
-  $("#catList").innerHTML = categories().slice(1).map(c => `<option value="${esc(c)}">`).join("");
+  if($("#catList")) $("#catList").innerHTML = categories().slice(1).map(c => `<option value="${esc(c)}">`).join("");
   const q = ($("#searchInput").value || "").toLowerCase();
   const list = products.filter(p =>
     (activeCategory === "All" || (p.category||"General") === activeCategory) &&
@@ -92,18 +92,18 @@ function renderShop(){
     (products.length ? `<p class="muted">ရှာတွေ့တာ မရှိပါ။</p>` : "");
   const notice = $("#rateNotice");
   if(settings.currency === "MMK" && !(Number(settings.mmkRate) > 0) && products.length){
-    notice.textContent = "⚠️ MMK rate မသတ်မှတ်ရသေးလို့ စျေးကို USD နဲ့ ပြထားပါတယ်။ Admin → စျေးနှုန်း မှာ Binance P2P rate ထည့်ပါ။";
+    notice.textContent = "⚠️ MMK rate မသတ်မှတ်ရသေးလို့ စျေးကို USD နဲ့ ပြထားပါတယ်။ ";
     notice.classList.remove("hidden");
   } else notice.classList.add("hidden");
   renderCartCount();
 }
-$("#searchInput").addEventListener("input", renderShop);
-$("#categoryBar").addEventListener("click", e => {
+$("#searchInput")?.addEventListener("input", renderShop);
+$("#categoryBar")?.addEventListener("click", e => {
   const b = e.target.closest("[data-cat]"); if(!b) return;
   activeCategory = b.dataset.cat; renderShop();
 });
-$("#currencySelect").value = settings.currency;
-$("#currencySelect").addEventListener("change", e => {
+if($("#currencySelect")) $("#currencySelect").value = settings.currency;
+$("#currencySelect")?.addEventListener("change", e => {
   settings.currency = e.target.value; save(LS.settings, settings); renderShop(); renderCart();
 });
 
@@ -113,6 +113,7 @@ function cartEntries(){
     .filter(x => x.p && x.qty > 0);
 }
 function renderCartCount(){
+  if(!$("#cartCount")) return;
   $("#cartCount").textContent = cartEntries().reduce((s,x)=>s+x.qty,0);
 }
 function cartTotal(){
@@ -126,6 +127,7 @@ function cartTotal(){
   return total;
 }
 function renderCart(){
+  if(!$("#cartItems")) return;
   const items = cartEntries();
   $("#cartItems").innerHTML = items.length ? items.map(({p, qty}) => `
     <div class="cart-item">
@@ -144,9 +146,9 @@ function renderCart(){
 }
 function openCart(){ renderCart(); $("#cartDrawer").classList.remove("hidden"); $("#cartOverlay").classList.remove("hidden"); }
 function closeCart(){ $("#cartDrawer").classList.add("hidden"); $("#cartOverlay").classList.add("hidden"); }
-$("#cartBtn").onclick = openCart;
-$("#cartClose").onclick = closeCart;
-$("#cartOverlay").onclick = closeCart;
+if($("#cartBtn")) $("#cartBtn").onclick = openCart;
+if($("#cartClose")) $("#cartClose").onclick = closeCart;
+if($("#cartOverlay")) $("#cartOverlay").onclick = closeCart;
 document.addEventListener("click", e => {
   const add = e.target.closest("[data-add]"), inc = e.target.closest("[data-inc]"),
         dec = e.target.closest("[data-dec]"), rem = e.target.closest("[data-remove]");
@@ -158,7 +160,7 @@ document.addEventListener("click", e => {
 
 /* ---------- checkout / orders ---------- */
 const PAY_LABELS = { kbz:"KBZPay", wave:"Wave Money", bank:"ဘဏ်လွှဲ", binance:"Binance (USDT)" };
-$("#checkoutForm").addEventListener("submit", e => {
+$("#checkoutForm")?.addEventListener("submit", e => {
   e.preventDefault();
   const items = cartEntries();
   if(!items.length){ toast("Cart ဗလာဖြစ်နေပါတယ်", true); return; }
@@ -217,6 +219,7 @@ function orderHTML(o, admin){
   </div>`;
 }
 function renderOrders(){
+  if(!$("#orderList")) return;
   $("#orderList").innerHTML = orders.length ? orders.map(o => orderHTML(o,false)).join("")
     : `<div class="empty"><div class="empty-icon">🧾</div><p>အော်ဒါ မရှိသေးပါ။</p></div>`;
 }
@@ -227,6 +230,7 @@ $$(".atab").forEach(b => b.onclick = () => {
   $$(".atab-pane").forEach(p => p.classList.toggle("active", p.id === "atab-"+b.dataset.atab));
 });
 function renderAdmin(){
+  if(!$("#adminProductList")) return;
   // products
   $("#adminProductList").innerHTML = products.length ? products.map(p => `
     <div class="row-item">
@@ -262,15 +266,16 @@ function renderAdmin(){
   updatePricePreview();
 }
 function updatePricePreview(){
+  if(!$("#pPrice")) return;
   const v = Number($("#pPrice").value);
   $("#pricePreview").textContent = v > 0
     ? "ရောင်းစျေး → " + [fmt(prices({priceUSD:v}).USD,"USD"), fmt(prices({priceUSD:v}).AED,"AED"),
         prices({priceUSD:v}).MMK ? fmt(prices({priceUSD:v}).MMK,"MMK") : "MMK rate မရှိသေး"].join(" · ")
     : "";
 }
-$("#pPrice").addEventListener("input", updatePricePreview);
+$("#pPrice")?.addEventListener("input", updatePricePreview);
 
-$("#productForm").addEventListener("submit", e => {
+$("#productForm")?.addEventListener("submit", e => {
   e.preventDefault();
   const id = $("#pId").value || uid();
   const data = { id, name:$("#pName").value.trim(), category:$("#pCategory").value.trim()||"General",
@@ -282,7 +287,7 @@ $("#productForm").addEventListener("submit", e => {
   $("#pCancel").classList.add("hidden");
   renderAdmin(); renderShop(); toast("ပစ္စည်း သိမ်းပြီးပါပြီ");
 });
-$("#pCancel").onclick = () => { $("#productForm").reset(); $("#pId").value=""; $("#pCancel").classList.add("hidden"); };
+if($("#pCancel")) $("#pCancel").onclick = () => { $("#productForm").reset(); $("#pId").value=""; $("#pCancel").classList.add("hidden"); };
 document.addEventListener("click", e => {
   const ed = e.target.closest("[data-edit]"), del = e.target.closest("[data-del]"),
         ds = e.target.closest("[data-delsource]"), sy = e.target.closest("[data-sync]"),
@@ -309,7 +314,7 @@ document.addEventListener("click", e => {
 });
 
 /* ---------- bot API sources / sync ---------- */
-$("#sourceForm").addEventListener("submit", e => {
+$("#sourceForm")?.addEventListener("submit", e => {
   e.preventDefault();
   sources.unshift({ id:uid(), name:$("#sName").value.trim(),
     baseUrl:$("#sBase").value.trim().replace(/\/+$/,""),
@@ -375,7 +380,7 @@ async function syncSource(id, btn){
 }
 
 /* ---------- import / export ---------- */
-$("#importBtn").onclick = async () => {
+if($("#importBtn")) $("#importBtn").onclick = async () => {
   try{
     let text = $("#importText").value.trim();
     const file = $("#importFile").files[0];
@@ -388,7 +393,7 @@ $("#importBtn").onclick = async () => {
     toast(`Import ပြီးပါပြီ — အသစ် ${added}, update ${updated}`);
   }catch(err){ toast("Import fail: " + err.message, true); }
 };
-$("#exportBtn").onclick = () => {
+if($("#exportBtn")) $("#exportBtn").onclick = () => {
   const blob = new Blob([JSON.stringify(products, null, 2)], {type:"application/json"});
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob); a.download = "pshub-products.json"; a.click();
@@ -396,7 +401,7 @@ $("#exportBtn").onclick = () => {
 };
 
 /* ---------- settings ---------- */
-$("#settingsForm").addEventListener("submit", e => {
+$("#settingsForm")?.addEventListener("submit", e => {
   e.preventDefault();
   settings.profit = Number($("#setProfit").value) || 0;
   settings.aedRate = Number($("#setAed").value) || 3.67;
@@ -423,6 +428,7 @@ function bpValidate(k){
   return null;
 }
 function bpShowSaved(){
+  if(!$("#bpKeySaved")) return;
   const k = bpGetKey();
   $("#bpKeySaved").textContent = k ? `Saved key: ••••${k.slice(-4)} (ဒီ browser ထဲမှာပဲ)` : "Key မသိမ်းရသေးပါ။";
 }
@@ -448,14 +454,14 @@ async function bpCreateOrder(productId, quantity = 1, input = "", customerData =
     headers:{ "Content-Type":"application/json", "Idempotency-Key": (crypto.randomUUID ? crypto.randomUUID() : uid()+uid()) },
     body: JSON.stringify(body) });
 }
-$("#bpSave").onclick = () => {
+if($("#bpSave")) $("#bpSave").onclick = () => {
   const k = $("#bpKey").value.trim(); const err = bpValidate(k);
   if(err){ bpStatus("❌ " + err, true); return; }
   localStorage.setItem("pshub_boompay_key", k); $("#bpKey").value = ""; bpShowSaved();
   bpStatus(`✅ Key သိမ်းပြီးပါပြီ (••••${k.slice(-4)})။ Test Connection နှိပ်ပါ။`);
 };
-$("#bpClear").onclick = () => { localStorage.removeItem("pshub_boompay_key"); bpShowSaved(); bpStatus("Key ဖျက်ပြီးပါပြီ။"); };
-$("#bpTest").onclick = async e => {
+if($("#bpClear")) $("#bpClear").onclick = () => { localStorage.removeItem("pshub_boompay_key"); bpShowSaved(); bpStatus("Key ဖျက်ပြီးပါပြီ။"); };
+if($("#bpTest")) $("#bpTest").onclick = async e => {
   e.target.disabled = true; bpStatus("BoomPay ကို ဆက်သွယ်နေတယ်…");
   try{
     const d = await bpFetch("/v1/balance");
@@ -463,7 +469,7 @@ $("#bpTest").onclick = async e => {
   }catch(err){ bpStatus("❌ " + err.message, true); }
   e.target.disabled = false;
 };
-$("#bpSync").onclick = async e => {
+if($("#bpSync")) $("#bpSync").onclick = async e => {
   e.target.disabled = true; bpStatus("ပစ္စည်းစာရင်း ဆွဲနေတယ်…");
   try{
     const d = await bpFetch("/v1/products");
@@ -481,4 +487,5 @@ $("#bpSync").onclick = async e => {
 bpShowSaved();
 
 /* ---------- init ---------- */
-renderShop();
+if($("#productGrid")) renderShop();
+if($("#adminProductList")) renderAdmin();

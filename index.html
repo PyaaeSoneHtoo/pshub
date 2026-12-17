@@ -17,7 +17,6 @@
   <nav class="mainnav">
     <button data-nav="shop" class="nav-btn active">ဆိုင်</button>
     <button data-nav="orders" class="nav-btn">အော်ဒါများ</button>
-    <button data-nav="admin" class="nav-btn">Admin</button>
   </nav>
   <div class="top-actions">
     <select id="currencySelect" aria-label="Currency">
@@ -51,8 +50,7 @@
     <div id="emptyState" class="empty hidden">
       <div class="empty-icon">📦</div>
       <h2>ပစ္စည်း မရှိသေးပါ</h2>
-      <p>Catalog ဗလာဖြစ်နေပါတယ်။ ဆိုင်ရှင်က <b>Admin</b> panel မှာ ပစ္စည်းထည့်ရန် သို့မဟုတ် Telegram Bot API source ကနေ sync လုပ်ရန် လိုပါတယ်။</p>
-      <button class="btn primary" data-nav="admin">Admin မှာ ပစ္စည်းထည့်ရန်</button>
+      <p>ပစ္စည်းများ မကြာမီ တင်ပေးပါမယ်။</p>
     </div>
   </section>
 
@@ -63,99 +61,6 @@
     <div id="orderList"></div>
   </section>
 
-  <!-- ADMIN -->
-  <section id="view-admin" class="view">
-    <h2 class="page-title">Admin Panel</h2>
-    <div class="notice warn">⚠️ Static site ဖြစ်လို့ Admin က ဒီ browser ထဲမှာပဲ အလုပ်လုပ်ပါတယ် (localStorage)။ Token များကို ဒီ browser ထဲမှာသာ သိမ်းပြီး ဘယ်သူ့ကိုမှ မပို့ပါ။ Public site မှာ Admin ခလုတ် မြင်ရတာကို သတိပြုပါ — data က ဝင်ကြည့်သူရဲ့ browser ထဲကပဲ ဖြစ်ပါတယ်။</div>
-
-    <div class="admin-tabs">
-      <button class="atab active" data-atab="products">ပစ္စည်းများ</button>
-      <button class="atab" data-atab="sources">Bot API Sources</button>
-      <button class="atab" data-atab="import">Import JSON</button>
-      <button class="atab" data-atab="settings">စျေးနှုန်း / ငွေချေ</button>
-      <button class="atab" data-atab="adminorders">အော်ဒါများ</button>
-    </div>
-
-    <div id="atab-products" class="atab-pane active">
-      <form id="productForm" class="card form">
-        <h3 id="productFormTitle">ပစ္စည်းအသစ် ထည့်ရန်</h3>
-        <input type="hidden" id="pId">
-        <label>အမည် *<input id="pName" required placeholder="e.g. Premium Licence 1 Month"></label>
-        <label>Category<input id="pCategory" placeholder="e.g. Licences" list="catList"><datalist id="catList"></datalist></label>
-        <label>Supplier စျေး (USD) *<input id="pPrice" type="number" step="0.01" min="0" required placeholder="10.00"></label>
-        <label>ပုံ URL (optional)<input id="pImage" type="url" placeholder="https://…"></label>
-        <label class="full">ဖော်ပြချက်<textarea id="pDesc" rows="3"></textarea></label>
-        <div class="form-actions full">
-          <button type="submit" class="btn primary">သိမ်းရန်</button>
-          <button type="button" id="pCancel" class="btn ghost hidden">Cancel</button>
-        </div>
-        <p class="muted full" id="pricePreview"></p>
-      </form>
-      <div id="adminProductList"></div>
-    </div>
-
-    <div id="atab-sources" class="atab-pane">
-      
-      <div class="card form" id="boompayCard">
-        <h3>💥 BoomPay Supplier API</h3>
-        <p class="muted full">BoomPay Telegram bot ရဲ့ API panel က <b>key အပြည့်အစုံ</b> paste လုပ်ပါ (masked •••• key သုံးလို့မရ)။ Key က ဒီ browser localStorage ထဲမှာပဲ သိမ်းပြီး code/git ထဲ မဝင်ပါ။ Docs: api.boompay.shop/docs</p>
-        <label class="full">BoomPay API Key<input id="bpKey" type="password" autocomplete="off" placeholder="bp_… full key"></label>
-        <div class="muted full" id="bpKeySaved"></div>
-        <div class="form-actions full">
-          <button type="button" id="bpSave" class="btn primary">Save Key</button>
-          <button type="button" id="bpTest" class="btn">Test Connection</button>
-          <button type="button" id="bpSync" class="btn primary">Sync Products</button>
-          <button type="button" id="bpClear" class="btn ghost">Clear Key</button>
-        </div>
-        <div class="notice full hidden" id="bpStatus"></div>
-        <p class="muted full">API balance က Telegram balance နဲ့ သီးခြား — bot ရဲ့ API panel ကနေ ငွေလွှဲထည့်ပါ။ စျေး: USD×1.20 · AED=USD×3.67×1.20 · MMK=USD×rate×1.20 (rate ကို Settings မှာထည့်)။</p>
-      </div>
-      <form id="sourceForm" class="card form">
-        <h3>Telegram Bot API Source ထည့်ရန်</h3>
-        <label>အမည် *<input id="sName" required placeholder="e.g. Supplier Bot 1"></label>
-        <label>Base URL *<input id="sBase" type="url" required placeholder="https://api.example.com"></label>
-        <label>Products path<input id="sPath" placeholder="/products"></label>
-        <label>Token / API key<input id="sToken" type="password" autocomplete="off" placeholder="ဒီ browser ထဲမှာပဲ သိမ်းမယ်"></label>
-        <div class="form-actions full"><button type="submit" class="btn primary">Source ထည့်ရန်</button></div>
-        <p class="muted full">Sync လုပ်ရင် <code>Base URL + Products path</code> ကို <code>Authorization: Bearer &lt;token&gt;</code> နဲ့ fetch လုပ်ပါတယ်။ Response က array သို့မဟုတ် <code>{products:[…]}</code> ဖြစ်ရပါမယ်။ Item တစ်ခုချင်းမှာ <code>name/title</code>, <code>price/price_usd/usd</code> (USD), <code>category</code>, <code>description</code> ပါရပါမယ်။<br>
-        ⚠️ <b>CORS:</b> Supplier API က browser ကနေ တိုက်ရိုက်ခေါ်ခွင့် (Access-Control-Allow-Origin) မပေးရင် sync fail ဖြစ်ပါမယ်။ အဲဒါဆိုရင် JSON import သုံးပါ သို့မဟုတ် ကိုယ်ပိုင် proxy/server လိုပါမယ်။</p>
-      </form>
-      <div id="sourceList"></div>
-    </div>
-
-    <div id="atab-import" class="atab-pane">
-      <div class="card form">
-        <h3>Products JSON Import</h3>
-        <label class="full">JSON paste လုပ်ရန်<textarea id="importText" rows="8" placeholder='[{"name":"Example","category":"Licences","price_usd":10,"description":"…"}]'></textarea></label>
-        <label class="full">သို့မဟုတ် .json file ရွေးရန်<input id="importFile" type="file" accept=".json,application/json"></label>
-        <div class="form-actions full">
-          <button id="importBtn" class="btn primary">Import လုပ်ရန်</button>
-          <button id="exportBtn" class="btn ghost">Products Export (JSON)</button>
-        </div>
-        <p class="muted full">တူညီတဲ့ အမည်ရှိရင် update လုပ်ပါတယ်။ စျေးက supplier USD စျေး ဖြစ်ရပါမယ်။</p>
-      </div>
-    </div>
-
-    <div id="atab-settings" class="atab-pane">
-      <form id="settingsForm" class="card form">
-        <h3>စျေးနှုန်း သတ်မှတ်ချက်</h3>
-        <label>အမြတ် %<input id="setProfit" type="number" step="0.1" min="0"></label>
-        <label>AED rate (USD×)<input id="setAed" type="number" step="0.01" min="0"></label>
-        <label>MMK rate (USD×) — Binance P2P<input id="setMmk" type="number" step="1" min="0" placeholder="မထည့်ရသေးပါ"></label>
-        <p class="muted full">MMK rate မထည့်မချင်း MMK စျေး မပြပါ (rate ကို မခန့်မှန်းပါ)။ ဥပမာ supplier $10, အမြတ် 20% → $12 / AED 44.04 / MMK = 10 × rate × 1.20။</p>
-        <h3 class="full">ငွေချေရန် အချက်အလက် (ဝယ်သူကို ပြမယ်)</h3>
-        <label>KBZPay<input id="payKbz" placeholder="အမည် / ဖုန်းနံပါတ်"></label>
-        <label>Wave Money<input id="payWave" placeholder="အမည် / ဖုန်းနံပါတ်"></label>
-        <label>ဘဏ်လွှဲ<input id="payBank" placeholder="ဘဏ်အမည် / အကောင့် / အမည်"></label>
-        <label>Binance (USDT)<input id="payBinance" placeholder="Binance ID / wallet address"></label>
-        <div class="form-actions full"><button type="submit" class="btn primary">Settings သိမ်းရန်</button></div>
-      </form>
-    </div>
-
-    <div id="atab-adminorders" class="atab-pane">
-      <div id="adminOrderList"></div>
-    </div>
-  </section>
 </main>
 
 <!-- CART DRAWER -->
