@@ -252,7 +252,7 @@
 </head>
 <body>
 <div class="container">
-  <div class="admin-top"><a class="logo" href="./"><span class="logo-name">PS HUB</span></a><a class="back-link" href="./">← Storefront</a></div>
+  <div class="admin-top"><a class="logo" href="./"><span class="logo-name">PS HUB</span></a><a class="back-link" href="preview.html">← Storefront</a></div>
 </div>
 
 <!-- ================= ADMIN / BOOMPAY ================= -->
@@ -284,14 +284,14 @@
 </section>
 
 <script>
-  var BP_BASE='https://84-12-135-140.sslip.io/boompay';
+  var BP_BASES=['https://api.pshub.dpdns.org/boompay','https://84-12-135-140.sslip.io/boompay'];
   var bpEls={key:document.getElementById('bpKey'),rate:document.getElementById('bpMmkRate'),status:document.getElementById('bpStatus'),saved:document.getElementById('bpKeySaved'),test:document.getElementById('bpTest'),sync:document.getElementById('bpSync')};
   function bpStatus(msg,kind){bpEls.status.textContent=msg;bpEls.status.className='admin-status '+kind;}
   function bpMasked(k){return /[•·*]/.test(k);}
   function bpGetKey(){return (localStorage.getItem('pshub_boompay_key')||'').trim();}
   function bpShowSaved(){var k=bpGetKey();bpEls.saved.textContent=k?('Saved key: ••••'+k.slice(-4)+' (ဒီ browser ထဲမှာပဲ သိမ်းထားတယ်)'):'Key မသိမ်းရသေးပါ။';var r=localStorage.getItem('pshub_mmk_rate');if(r)bpEls.rate.value=r;}
   function bpValidate(k){if(!k)return 'API key အရင် paste လုပ်ပြီး Save လုပ်ပါ။';if(bpMasked(k))return 'ဒါက masked key (•••• ပါတယ်) — သုံးလို့မရပါ။ BoomPay bot ရဲ့ API panel က key အပြည့်အစုံ paste လုပ်ပါ။';return null;}
-  async function bpFetch(path){var k=bpGetKey();var err=bpValidate(k);if(err)throw new Error(err);var res;try{res=await fetch(BP_BASE+path,{headers:{'Authorization':'Bearer '+k}});}catch(e){throw new Error('Network error — proxy ကို ဆက်သွယ်လို့မရပါ။ ခဏနေမှ ပြန်စမ်းပါ။');}var data={};try{data=await res.json();}catch(e){}if(res.status===401)throw new Error('401 Unauthorized — API key မှားနေတယ် သို့မဟုတ် masked key ဖြစ်နေတယ်။');if(res.status===402)throw new Error('402 Insufficient balance — API balance မလုံလောက်ပါ။');if(!res.ok)throw new Error('HTTP '+res.status+(data.error?' '+data.error:''));return data;}
+  async function bpFetch(path){var k=bpGetKey();var err=bpValidate(k);if(err)throw new Error(err);var res;res=null;for(var bi=0;bi<BP_BASES.length&&!res;bi++){try{res=await fetch(BP_BASES[bi]+path,{headers:{'Authorization':'Bearer '+k}});}catch(e){}}if(!res){throw new Error('Network error — proxy ကို ဆက်သွယ်လို့မရပါ။ ခဏနေမှ ပြန်စမ်းပါ။');}var data={};try{data=await res.json();}catch(e){}if(res.status===401)throw new Error('401 Unauthorized — API key မှားနေတယ် သို့မဟုတ် masked key ဖြစ်နေတယ်။');if(res.status===402)throw new Error('402 Insufficient balance — API balance မလုံလောက်ပါ။');if(!res.ok)throw new Error('HTTP '+res.status+(data.error?' '+data.error:''));return data;}
   document.getElementById('bpSave').addEventListener('click',function(){var k=bpEls.key.value.trim();var err=bpValidate(k);if(err){bpStatus(err,'err');return;}localStorage.setItem('pshub_boompay_key',k);if(bpEls.rate.value){localStorage.setItem('pshub_mmk_rate',bpEls.rate.value);localStorage.setItem('pshub_mmk_rate_source','Manual');localStorage.setItem('pshub_mmk_rate_time',new Date().toISOString());}bpEls.key.value='';bpShowSaved();bpStatus('Key သိမ်းပြီးပါပြီ (••••'+k.slice(-4)+')။ Test Connection နှိပ်ပါ။','ok');});
   document.getElementById('bpClear').addEventListener('click',function(){localStorage.removeItem('pshub_boompay_key');bpShowSaved();bpStatus('Key ဖျက်ပြီးပါပြီ။','info');});
   bpEls.test.addEventListener('click',async function(){bpEls.test.disabled=true;bpStatus('BoomPay ကို ဆက်သွယ်နေတယ်…','info');try{var d=await bpFetch('/v1/balance');bpStatus('✅ Connection OK — API balance: $'+d.balance+' '+(d.currency||'USD'),'ok');}catch(e){bpStatus('❌ '+e.message,'err');}bpEls.test.disabled=false;});
