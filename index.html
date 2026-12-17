@@ -95,6 +95,21 @@
     </div>
 
     <div id="atab-sources" class="atab-pane">
+      
+      <div class="card form" id="boompayCard">
+        <h3>💥 BoomPay Supplier API</h3>
+        <p class="muted full">BoomPay Telegram bot ရဲ့ API panel က <b>key အပြည့်အစုံ</b> paste လုပ်ပါ (masked •••• key သုံးလို့မရ)။ Key က ဒီ browser localStorage ထဲမှာပဲ သိမ်းပြီး code/git ထဲ မဝင်ပါ။ Docs: api.boompay.shop/docs</p>
+        <label class="full">BoomPay API Key<input id="bpKey" type="password" autocomplete="off" placeholder="bp_… full key"></label>
+        <div class="muted full" id="bpKeySaved"></div>
+        <div class="form-actions full">
+          <button type="button" id="bpSave" class="btn primary">Save Key</button>
+          <button type="button" id="bpTest" class="btn">Test Connection</button>
+          <button type="button" id="bpSync" class="btn primary">Sync Products</button>
+          <button type="button" id="bpClear" class="btn ghost">Clear Key</button>
+        </div>
+        <div class="notice full hidden" id="bpStatus"></div>
+        <p class="muted full">API balance က Telegram balance နဲ့ သီးခြား — bot ရဲ့ API panel ကနေ ငွေလွှဲထည့်ပါ။ စျေး: USD×1.20 · AED=USD×3.67×1.20 · MMK=USD×rate×1.20 (rate ကို Settings မှာထည့်)။</p>
+      </div>
       <form id="sourceForm" class="card form">
         <h3>Telegram Bot API Source ထည့်ရန်</h3>
         <label>အမည် *<input id="sName" required placeholder="e.g. Supplier Bot 1"></label>

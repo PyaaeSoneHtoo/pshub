@@ -85,6 +85,7 @@ function renderShop(){
       <span class="cat-tag">${esc(p.category || "General")}</span>
       <h3>${esc(p.name)}</h3>
       <p>${esc(p.description || "")}</p>
+      ${p.stock !== undefined || p.deliveryType ? `<p class="muted">${p.stock===null||p.stock===undefined?"Supplier delivery":"Stock: "+esc(p.stock)}${p.deliveryType?" · "+esc(p.deliveryType):""}${p.available===false?" · ⚠️ Unavailable":""}</p>` : ""}
       ${priceHTML(p)}
       <button class="btn primary" data-add="${esc(p.id)}">Cart ထဲ ထည့်ရန်</button>
     </article>`).join("") ||
@@ -229,7 +230,7 @@ function renderAdmin(){
   // products
   $("#adminProductList").innerHTML = products.length ? products.map(p => `
     <div class="row-item">
-      <div><b>${esc(p.name)}</b><div class="meta">${esc(p.category||"General")} · supplier $${Number(p.priceUSD).toFixed(2)}${p.source? " · "+esc(p.source):""}</div></div>
+      <div><b>${esc(p.name)}</b><div class="meta">${esc(p.category||"General")} · supplier $${Number(p.priceUSD).toFixed(2)}${p.source? " · "+esc(p.source):""}${p.supplierId? " · #"+esc(p.supplierId):""}${p.stock!==undefined? " · stock "+(p.stock===null?"supplier":esc(p.stock)):""}</div></div>
       <div class="row-actions">
         <button class="btn small" data-edit="${esc(p.id)}">Edit</button>
         <button class="btn small danger" data-del="${esc(p.id)}">Delete</button>
@@ -320,12 +321,28 @@ function normalizeItems(data, sourceName){
   if(!Array.isArray(arr)) throw new Error("Response format မမှန်ပါ");
   return arr.map(it => ({
     name: String(it.name || it.title || "").trim(),
-    category: String(it.category || "General"),
+    category: String(it.category || guessCategory(it.name || "")),
     priceUSD: Number(it.price_usd ?? it.priceUSD ?? it.usd ?? it.price),
-    description: String(it.description || it.desc || ""),
+    description: String(it.description || it.desc || [it.duration, it.warranty].filter(Boolean).join(" · ")),
     image: String(it.image || it.image_url || ""),
-    source: sourceName
+    source: sourceName,
+    supplierId: it.id ?? it.product_id ?? null,
+    stock: it.stock === undefined ? undefined : it.stock,
+    deliveryType: it.delivery_type || it.fulfillment || "",
+    available: it.available,
+    inputKey: it.input_key || null,
+    requiredFields: it.required_fields || []
   })).filter(it => it.name && it.priceUSD > 0);
+}
+function guessCategory(name){
+  const n = String(name).toLowerCase();
+  if(/telegram|stars|premium/.test(n)) return "Telegram";
+  if(/netflix|spotify|youtube|disney|hbo|prime|stream/.test(n)) return "Streaming";
+  if(/chatgpt|claude|gemini|ai |copilot|perplexity/.test(n)) return "AI Tools";
+  if(/vpn|nord|express|surfshark/.test(n)) return "VPN";
+  if(/game|pubg|mlbb|diamond|uc |robux|v-?bucks/.test(n)) return "Games";
+  if(/gift|card|itunes|google play|steam/.test(n)) return "Gift Cards";
+  return "Digital";
 }
 function upsertProducts(items){
   let added = 0, updated = 0;
@@ -344,6 +361,8 @@ async function syncSource(id, btn){
     const res = await fetch(s.baseUrl + (s.path||"/products"), {
       headers: s.token ? { "Authorization": "Bearer " + s.token } : {}
     });
+    if(res.status === 401) throw new Error("401 Unauthorized — key မှား/masked key ဖြစ်နိုင်တယ်");
+    if(res.status === 402) throw new Error("402 Insufficient balance — API balance မလုံလောက်");
     if(!res.ok) throw new Error("HTTP " + res.status);
     const items = normalizeItems(await res.json(), s.name);
     const {added, updated} = upsertProducts(items);
@@ -388,6 +407,78 @@ $("#settingsForm").addEventListener("submit", e => {
   renderShop(); renderCart(); updatePricePreview();
   toast("Settings သိမ်းပြီးပါပြီ");
 });
+
+
+/* ---------- BoomPay supplier API (api.boompay.shop/docs, v1) ---------- */
+const BP_BASE = "https://api.boompay.shop";
+const bpStatusEl = () => $("#bpStatus");
+function bpStatus(msg, err){
+  const el = bpStatusEl(); el.textContent = msg;
+  el.className = "notice full" + (err ? " warn" : "");
+}
+function bpGetKey(){ return (localStorage.getItem("pshub_boompay_key") || "").trim(); }
+function bpValidate(k){
+  if(!k) return "API key အရင် paste လုပ်ပြီး Save လုပ်ပါ။";
+  if(/[•·*]/.test(k)) return "ဒါက masked key (•••• ပါတယ်) — သုံးလို့မရပါ။ BoomPay bot API panel က key အပြည့်အစုံ paste လုပ်ပါ။";
+  return null;
+}
+function bpShowSaved(){
+  const k = bpGetKey();
+  $("#bpKeySaved").textContent = k ? `Saved key: ••••${k.slice(-4)} (ဒီ browser ထဲမှာပဲ)` : "Key မသိမ်းရသေးပါ။";
+}
+async function bpFetch(path, opts = {}){
+  const k = bpGetKey(); const err = bpValidate(k); if(err) throw new Error(err);
+  opts.headers = Object.assign({ "Authorization": "Bearer " + k }, opts.headers || {});
+  let res;
+  try{ res = await fetch(BP_BASE + path, opts); }
+  catch(e){ throw new Error("Network/CORS error — browser ကနေ api.boompay.shop တိုက်ရိုက်ခေါ်မရပါ။ Internet စစ်ပါ၊ မရရင် backend/proxy လိုမယ်။"); }
+  let data = {}; try{ data = await res.json(); }catch(e){}
+  if(res.status === 401) throw new Error("401 Unauthorized — key မှားနေတယ် သို့မဟုတ် masked key။ Key အပြည့်အစုံ ပြန် paste လုပ်ပါ။");
+  if(res.status === 402) throw new Error("402 Insufficient balance — API balance မလုံလောက်။ Bot ရဲ့ API panel ကနေ ငွေလွှဲထည့်ပါ။");
+  if(!res.ok) throw new Error(`HTTP ${res.status}${data.error ? " " + data.error : ""}${data.message ? " — " + data.message : ""}`);
+  return data;
+}
+/* Order creation (not auto-fired at checkout — owner confirms payment first).
+   POST /v1/orders needs Idempotency-Key; poll GET /v1/orders/{code} until COMPLETED. */
+async function bpCreateOrder(productId, quantity = 1, input = "", customerData = null){
+  const body = { product_id: productId, quantity };
+  if(input) body.input = input;
+  if(customerData) body.customer_data = customerData;
+  return bpFetch("/v1/orders", { method:"POST",
+    headers:{ "Content-Type":"application/json", "Idempotency-Key": (crypto.randomUUID ? crypto.randomUUID() : uid()+uid()) },
+    body: JSON.stringify(body) });
+}
+$("#bpSave").onclick = () => {
+  const k = $("#bpKey").value.trim(); const err = bpValidate(k);
+  if(err){ bpStatus("❌ " + err, true); return; }
+  localStorage.setItem("pshub_boompay_key", k); $("#bpKey").value = ""; bpShowSaved();
+  bpStatus(`✅ Key သိမ်းပြီးပါပြီ (••••${k.slice(-4)})။ Test Connection နှိပ်ပါ။`);
+};
+$("#bpClear").onclick = () => { localStorage.removeItem("pshub_boompay_key"); bpShowSaved(); bpStatus("Key ဖျက်ပြီးပါပြီ။"); };
+$("#bpTest").onclick = async e => {
+  e.target.disabled = true; bpStatus("BoomPay ကို ဆက်သွယ်နေတယ်…");
+  try{
+    const d = await bpFetch("/v1/balance");
+    bpStatus(`✅ Connection OK — API balance: $${d.balance} ${d.currency || "USD"} (Telegram balance နဲ့ သီးခြားပါ)`);
+  }catch(err){ bpStatus("❌ " + err.message, true); }
+  e.target.disabled = false;
+};
+$("#bpSync").onclick = async e => {
+  e.target.disabled = true; bpStatus("ပစ္စည်းစာရင်း ဆွဲနေတယ်…");
+  try{
+    const d = await bpFetch("/v1/products");
+    const items = normalizeItems(d, "BoomPay");
+    if(!items.length){ bpStatus("❌ ပစ္စည်း မတွေ့ပါ။", true); }
+    else{
+      const {added, updated} = upsertProducts(items);
+      renderAdmin(); renderShop();
+      bpStatus(`✅ Sync ပြီးပါပြီ — ပစ္စည်း ${items.length} ခု (အသစ် ${added}, update ${updated}) catalog မှာ ပေါ်နေပါပြီ။`);
+      toast("BoomPay sync ပြီးပါပြီ");
+    }
+  }catch(err){ bpStatus("❌ " + err.message, true); }
+  e.target.disabled = false;
+};
+bpShowSaved();
 
 /* ---------- init ---------- */
 renderShop();
