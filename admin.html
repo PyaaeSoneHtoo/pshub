@@ -252,7 +252,7 @@
 </head>
 <body>
 <div class="container">
-  <div class="admin-top"><a class="logo" href="preview.html"><span class="logo-name">PS HUB</span></a><a class="back-link" href="preview.html">← Storefront</a></div>
+  <div class="admin-top"><a class="logo" href="./"><span class="logo-name">PS HUB</span></a><a class="back-link" href="./">← Storefront</a></div>
 </div>
 
 <!-- ================= ADMIN / BOOMPAY ================= -->
@@ -274,7 +274,9 @@
         <button class="btn-navy" id="bpSync">Sync Products</button>
         <button class="btn-line" id="bpClear">Clear Key</button>
         <button class="btn-line" id="bpRateRefresh">Refresh P2P Rate</button>
+        <button class="btn-navy" id="bpExport">Export products.json (publish)</button>
       </div>
+      <p style="margin-top:14px">Sync လုပ်ထားတဲ့ ပစ္စည်းတွေက ဒီ browser ထဲမှာပဲ ပေါ်ပါတယ်။ Customer အားလုံးမြင်အောင် <b>Export products.json</b> နှိပ်ပြီး ရလာတဲ့ဖိုင်ကို Muse ကို ပို့ပါ — repo ထဲ တင်ပေးပါမယ်။ Export ထဲမှာ API key မပါပါ။</p>
       <div class="admin-status" id="bpStatus"></div>
       <p style="margin-top:18px">စျေးနှုန်း: supplier USD × 1.20 (အမြတ် 20%) · AED = USD × 3.67 × 1.20 · MMK = USD × rate × 1.20။ API balance က Telegram အကောင့် balance နဲ့ သီးခြားဖြစ်ပြီး bot ရဲ့ API panel ကနေ ငွေလွှဲထည့်ရပါတယ်။</p>
     </div>
@@ -289,7 +291,7 @@
   function bpGetKey(){return (localStorage.getItem('pshub_boompay_key')||'').trim();}
   function bpShowSaved(){var k=bpGetKey();bpEls.saved.textContent=k?('Saved key: ••••'+k.slice(-4)+' (ဒီ browser ထဲမှာပဲ သိမ်းထားတယ်)'):'Key မသိမ်းရသေးပါ။';var r=localStorage.getItem('pshub_mmk_rate');if(r)bpEls.rate.value=r;}
   function bpValidate(k){if(!k)return 'API key အရင် paste လုပ်ပြီး Save လုပ်ပါ။';if(bpMasked(k))return 'ဒါက masked key (•••• ပါတယ်) — သုံးလို့မရပါ။ BoomPay bot ရဲ့ API panel က key အပြည့်အစုံ paste လုပ်ပါ။';return null;}
-  async function bpFetch(path){var k=bpGetKey();var err=bpValidate(k);if(err)throw new Error(err);var res;try{res=await fetch(BP_BASE+path,{headers:{'Authorization':'Bearer '+k}});}catch(e){throw new Error('Network/CORS error — api.boompay.shop ကို browser ကနေ တိုက်ရိုက်ခေါ်လို့မရပါ။');}var data={};try{data=await res.json();}catch(e){}if(res.status===401)throw new Error('401 Unauthorized — API key မှားနေတယ် သို့မဟုတ် masked key ဖြစ်နေတယ်။');if(res.status===402)throw new Error('402 Insufficient balance — API balance မလုံလောက်ပါ။');if(!res.ok)throw new Error('HTTP '+res.status+(data.error?' '+data.error:''));return data;}
+  async function bpFetch(path){var k=bpGetKey();var err=bpValidate(k);if(err)throw new Error(err);var res;try{res=await fetch(BP_BASE+path,{headers:{'Authorization':'Bearer '+k}});}catch(e){throw new Error('Network error — proxy ကို ဆက်သွယ်လို့မရပါ။ ခဏနေမှ ပြန်စမ်းပါ။');}var data={};try{data=await res.json();}catch(e){}if(res.status===401)throw new Error('401 Unauthorized — API key မှားနေတယ် သို့မဟုတ် masked key ဖြစ်နေတယ်။');if(res.status===402)throw new Error('402 Insufficient balance — API balance မလုံလောက်ပါ။');if(!res.ok)throw new Error('HTTP '+res.status+(data.error?' '+data.error:''));return data;}
   document.getElementById('bpSave').addEventListener('click',function(){var k=bpEls.key.value.trim();var err=bpValidate(k);if(err){bpStatus(err,'err');return;}localStorage.setItem('pshub_boompay_key',k);if(bpEls.rate.value){localStorage.setItem('pshub_mmk_rate',bpEls.rate.value);localStorage.setItem('pshub_mmk_rate_source','Manual');localStorage.setItem('pshub_mmk_rate_time',new Date().toISOString());}bpEls.key.value='';bpShowSaved();bpStatus('Key သိမ်းပြီးပါပြီ (••••'+k.slice(-4)+')။ Test Connection နှိပ်ပါ။','ok');});
   document.getElementById('bpClear').addEventListener('click',function(){localStorage.removeItem('pshub_boompay_key');bpShowSaved();bpStatus('Key ဖျက်ပြီးပါပြီ။','info');});
   bpEls.test.addEventListener('click',async function(){bpEls.test.disabled=true;bpStatus('BoomPay ကို ဆက်သွယ်နေတယ်…','info');try{var d=await bpFetch('/v1/balance');bpStatus('✅ Connection OK — API balance: $'+d.balance+' '+(d.currency||'USD'),'ok');}catch(e){bpStatus('❌ '+e.message,'err');}bpEls.test.disabled=false;});
@@ -298,6 +300,7 @@
   function bpRateInfo(){var r=localStorage.getItem('pshub_mmk_rate');var src=localStorage.getItem('pshub_mmk_rate_source')||'';var t=localStorage.getItem('pshub_mmk_rate_time')||'';var el=document.getElementById('bpRateInfo');if(el)el.textContent=r?('Rate: 1 USD ≈ '+Number(r).toLocaleString('en-US')+' MMK · Source: '+src+(t?' · '+new Date(t).toLocaleString():'')+' · စျေး = USD × rate × 1.20 (အမြတ် 20%)'):'Rate မရှိသေးပါ — Refresh P2P Rate နှိပ်ပါ သို့မဟုတ် manual ထည့်ပါ။';}
   async function bpRefreshRate(show){try{var res=await fetch('https://www.binance.com/bapi/c2c/v1/public/c2c/agent/quote-price?fiat=MMK&asset=USDT&tradeType=BUY');var d=await res.json();var price=d&&d.data&&Number(d.data.price);if(!res.ok||!price||price<=0)throw new Error('Binance P2P က rate မပေးပါ။');localStorage.setItem('pshub_mmk_rate',String(price));localStorage.setItem('pshub_mmk_rate_source','Binance P2P USDT/MMK');localStorage.setItem('pshub_mmk_rate_time',new Date().toISOString());bpEls.rate.value=price;bpRateInfo();if(show)bpStatus('✅ Binance P2P rate: '+price.toLocaleString('en-US')+' MMK/USD — စျေးမှာ ×1.20 အမြတ် ထည့်ပြီးသား။','ok');return price;}catch(e){bpRateInfo();if(show)bpStatus('❌ P2P rate ယူမရပါ ('+e.message+') — manual rate ထည့်ထားရင် အဲဒါပဲ သုံးမယ်၊ rate အတု မဖန်တီးပါ။','err');return null;}}
   document.getElementById('bpRateRefresh').addEventListener('click',function(){bpRefreshRate(true);});
+  document.getElementById('bpExport').addEventListener('click',function(){var list=[];try{list=JSON.parse(localStorage.getItem('pshub_boompay_products')||'[]');}catch(e){}if(!list.length){bpStatus('Export လုပ်စရာ မရှိသေးပါ — အရင် Sync Products နှိပ်ပါ။','err');return;}var payload={exported_at:new Date().toISOString(),products:list};var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='products.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);bpStatus('✅ products.json export ပြီးပါပြီ — ပစ္စည်း '+list.length+' ခု (API key မပါပါ)။ ဒီဖိုင်ကို Muse ကို ပို့ပါ၊ customer အားလုံးမြင်အောင် တင်ပေးပါမယ်။','ok');});
   bpShowSaved();bpRateInfo();bpRefreshRate(false);
 </script>
 </body>

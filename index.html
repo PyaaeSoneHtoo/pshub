@@ -625,6 +625,17 @@
     bpCachedProducts = JSON.parse(localStorage.getItem('pshub_boompay_products') || '[]');
     if(bpCachedProducts.length) bpRenderProducts(bpCachedProducts);
   }catch(e){}
+  /* Published catalog: customers (no local sync) load products.json from the repo.
+     Owner's freshly synced local list above takes precedence for live testing. */
+  if(!bpCachedProducts.length){
+    fetch('products.json', {cache:'no-cache'}).then(function(res){
+      if(!res.ok) throw new Error('no published catalog yet');
+      return res.json();
+    }).then(function(d){
+      var list = Array.isArray(d) ? d : (d.products || []);
+      if(list.length){ bpCachedProducts = list; bpRenderProducts(list); }
+    }).catch(function(){ /* keep sample products until first publish */ });
+  }
   /* Binance P2P USDT/MMK rate (public, no key) + 20% profit in bpPrices */
   async function bpRefreshRate(){
     try{
